@@ -176,12 +176,21 @@ var Sizes = map[string][]*Size{
 }
 
 // normalizedSizes is similar to Sizes but with normalized keys
-// for a more forgiving lookup (e.g. mixed case)
-var normalizedSizes = make(map[string][]*Size, len(Sizes))
+// and portrait/landscape added
+//
+// It is used in FormName for simple lookup
+var normalizedSizes = make(map[string][]*Size, len(Sizes) * 3)
 
 func init() {
 	for k, v := range Sizes {
 		normalizedSizes[strings.ToLower(k)] = v
+		normalizedSizes[strings.ToLower(k) + " portrait"] = v
+
+		var flippedSizes = make([]*Size, len(v))
+		for i, size := range v {
+			flippedSizes[i] = &Size{size.Name, size.Standard, size.Height, size.Width}
+		}
+		normalizedSizes[strings.ToLower(k) + " landscape"] = flippedSizes
 	}
 }
 
